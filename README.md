@@ -1,95 +1,108 @@
-# Orchestrator Kit
+# Agent Kit
 
-A set of parallel AI agents (`prd`, `pm`, `be`, `fe`, `database`, `qa`, `review`, `security`) and curated skills (`ponytail`, `frontend-design`, `humanizer`, `playwright-qa`, `security-audit`) for **Google Antigravity**. Stack-agnostic: Laravel, NestJS, Express, React, Vue, Python, Go, and more are detected directly from your project or designed via `/prd`.
+A lightweight **1-agent workflow kit** for **Google Antigravity** (`.agents/`) and **Claude Code** (`.claude/`). Includes per-folder installation, PRD interviewing, automated project structure mapping (`gen-structure.mjs`), `folder-architecture` enforcement, and a ticketed GitHub workflow tracked in `PROGRESS.md`.
 
-## 1-Line Install (via `npx`)
+## Installation (`npx`)
 
-Open a terminal inside your target project folder (either an **empty folder** or an **existing project**), then run:
+Open a terminal inside your target project folder (empty or existing) and run:
 
 ```bash
-npx github:CalvinCandra/orchestrator-kit
+npx github:CalvinCandra/agents-kit
 ```
 
-_(Or if published to npm / linked locally with `npm link`, simply run `npx orchestrator-kit`)_.
+When run interactively without flags, the installer lets you choose which target folder to install:
 
-### How It Works
+1. **Claude Code** (`.claude/`)
+2. **Gemini / Antigravity** (`.agents/`)
+3. **Both** (`.claude/` & `.agents/`)
 
-1. `npx` downloads the package from GitHub into npm's temporary cache (keeping your project root clean without `package.json`, `bin/`, or root `README.md`).
-2. The installer script (`bin/install.mjs`) runs automatically and **copies only the `.agents/` folder** (`agents/`, `rules/`, `skills/`, and `docs/`) into your current working directory.
-3. **Safe to Update:** When re-run on a project that already has `.agents/docs/PRD.md`, `API_SPEC.md`, `SCHEMA.md`, or `PROGRESS.md`, the installer updates `agents/`, `rules/`, and `skills/` **without overwriting your working docs in `.agents/docs/`**.
+### CLI Options
+
+```bash
+npx github:CalvinCandra/agents-kit --claude   # Install only .claude/
+npx github:CalvinCandra/agents-kit --gemini   # Install only .agents/
+npx github:CalvinCandra/agents-kit --all      # Install both .claude/ and .agents/
+npx github:CalvinCandra/agents-kit --help     # Show help
+```
+
+### Safe Updates
+
+- System folders (`rules/`, `skills/`, `scripts/`, and `.claude/CLAUDE.md`) are updated on re-run.
+- Working documents inside `docs/` (`PRD.md`, `STRUCTURE.md`, `PROJECT_MAP.md`, `PROGRESS.md`, `plans/`) are **never overwritten** if they already exist.
 
 ---
 
-## How to Use in Antigravity Chat
+## How to Use
 
-| What you type in chat | What happens                                                                                                                                                                            |
-| :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/prd <idea>`         | `prd` agent checks project state (empty/existing), interviews you until everything is clear, and writes `.agents/docs/PRD.md`.                                                          |
-| `/pm <feature/task>`  | `pm` agent detects stack, selects sub-agents & skills, asks for `"ok"`/`"oke"` confirmation, then runs sub-agents in **parallel waves** (`database`, `be`, `fe`, `review`, `security`). |
-| `/qa <target>`        | `qa` agent generates Playwright E2E tests (happy + negative paths) in root `playwright/` (auto-added to `.gitignore`) for you to run locally.                                           |
-| `/solo <task>`        | Antigravity handles the task directly with 1 agent and no PM/sub-agents (ideal for small/fast tasks; can still update `PROJECT_MAP.md` & `PROGRESS.md`).                                |
+No custom workflow slash commands are needed. Talk naturally or combine with your tool's built-in commands:
 
-> **Response Style:** Default output uses **Simple English (CEFR A2/B1)** to save tokens. Type `translate`, `artiin`, `indoin`, or `id` anytime to translate the last reply into Indonesian.
+- **Google Antigravity (`.agents/`):** `/plan`, `/grill-me`, `/compact`, `/browser`
+- **Claude Code (`.claude/`):** `/plan`, `/clear`, `/compact`, `/code-review`, `/security-review`, `/simplify`, `/debug`
+
+> **Response Style & Safety:**
+>
+> - Default replies use **Simple English (CEFR A2/B1)** to stay concise. Reply `translate`, `artiin`, `indoin`, or `id` anytime to translate the last reply into Indonesian.
+> - **Strict Git/GitHub Guard:** The agent never runs `git commit`, `git push`, `gh pr create`, `gh pr merge`, or `gh issue close` without your explicit approval.
 
 ---
 
-## Installed `.agents/` Structure
+## Core Workflow `[1]`–`[10]`
+
+1. **`[1]` PRD (`docs/PRD.md`)**
+   Classifies project state as `EMPTY` (adds `F00` skeleton setup), `BOILERPLATE`, or `EXISTING`, then interviews you until requirements, roles, edge cases, and `TC-Fxx-*` criteria are clear.
+2. **`[2]` Map (`docs/STRUCTURE.md` & `docs/PROJECT_MAP.md`)**
+   Runs `node <kit>/scripts/gen-structure.mjs` (`<kit>` = `.agents` or `.claude`) to generate a clean directory tree and stack summary, then creates or updates a compact `PROJECT_MAP.md`.
+3. **`[3]` Plan (`docs/plans/<slug>.md`) — *Waits for Approval***
+   Drafts touched files (per `folder-architecture`), contract/data changes, and concrete `TC-*` pass criteria.
+4. **`[4]` Tickets (`gh issue create` & `docs/PROGRESS.md`) — *Waits for Approval***
+   Splits the approved plan into single-session GitHub Issues (or local `T-01` IDs if GitHub isn't set up yet), logs them as `PENDING` in `PROGRESS.md`, and stops.
+5. **`[5]`–`[9]` Per-Ticket Loop (1 Ticket `#N` per Session)**
+   - **`[5]` Prepare:** Reads context and runs `gh issue develop N --base dev --checkout`, setting `PROGRESS.md` to `IN_PROGRESS`.
+   - **`[6]` Code:** Follows `skills/folder-architecture/SKILL.md` and any extra installed skills/plugins (re-runs `gen-structure.mjs` after `F00`).
+   - **`[7]` Unit Test:** Verifies `TC-*`. If a plan assumption is wrong, stops coding and returns to `[3]` to rescope.
+   - **`[8]` Review Diff:** Checks `git diff` for logic bugs, duplication, file size, `folder-architecture`, and security.
+   - **`[8b]` Light UI Smoke Check (Optional):** Opens 1–2 touched UI routes when a browser tool and local server are available (never full QA).
+   - **`[9]` Commit, Push & PR:** Asks approval before committing, pushing, and opening a PR (`Closes #N`), then marks `IN_REVIEW`.
+6. **`[10]` Merge & QA Later**
+   Asks approval before merging to the target branch (default `dev`), closes the issue if still open, and marks `DONE`. Full Playwright E2E tests (`playwright/`, gitignored) can be generated later on `dev`/staging when requested.
+
+---
+
+## Installed Structure
+
+Both `.agents/` and `.claude/` mirror the same 1-agent workflow:
 
 ```text
-.agents/
-├── agents/
-│   ├── prd.md            # Writes PRD.md (F00, F01, F02, ...) & helps pick tech stack
-│   ├── pm.md             # Orchestrates parallel sub-agent waves, API contracts, & PROGRESS.md
-│   ├── be.md             # REST APIs, business logic, layered structure, & parameterized queries
-│   ├── fe.md             # Pages, modular components, state, & API integration
-│   ├── database.md       # Schemas, index strategy, EXPLAIN query plans, & performance audits
-│   ├── qa.md             # Generates Playwright E2E tests (happy + negative paths) in playwright/ via /qa
-│   ├── review.md         # Code quality reviewer (oversized files, duplication, BE/FE layers)
-│   └── security.md       # BE-to-FE security audit + concrete fix recommendations
+.agents/                         # Google Antigravity
 ├── rules/
-│   └── agent.md          # Concise orchestration rules, Simple English + auto-translate, & Graph-Map
+│   └── agent.md                 # 1-agent workflow rules [1]-[10] & safety guards
+├── scripts/
+│   └── gen-structure.mjs        # Generates .agents/docs/STRUCTURE.md
 ├── skills/
-│   ├── pm/               # Slash-command skill for /pm
-│   ├── prd/              # Slash-command skill for /prd
-│   ├── qa/               # Slash-command skill for /qa
-│   ├── solo/             # Slash-command skill for /solo
-│   ├── ponytail/         # Pragmatic senior dev (YAGNI, reuse, native-first, concise code)
-│   ├── frontend-design/  # Anti AI-slop, intentional visual design, & typography hierarchy
-│   ├── humanizer/        # Removes robotic AI phrasing in UI copy & docs
-│   ├── playwright-qa/    # Playwright E2E standards (adaptive auth/SSO, anti-flaky, data isolation)
-│   └── security-audit/   # Evidence-based security audit methodology (Source -> Validation -> Sink)
+│   └── folder-architecture/
+│       └── SKILL.md             # MVC/OOP backend & modular frontend rules (REST API vs Monolith)
 └── docs/
-    └── README.md         # Stores PRD.md, PROJECT_MAP.md, API_SPEC.md, SCHEMA.md, & PROGRESS.md
+    ├── README.md                # Docs overview
+    ├── PROGRESS.md              # Agent ticket tracker synced with GitHub Issues
+    └── plans/                   # Approved implementation plans (<slug>.md)
+
+.claude/                         # Claude Code
+├── CLAUDE.md                    # Entry summary referencing rules/workflow.md
+├── rules/
+│   └── workflow.md              # 1-agent workflow rules [1]-[10] & safety guards
+├── scripts/
+│   └── gen-structure.mjs        # Generates .claude/docs/STRUCTURE.md
+├── skills/
+│   └── folder-architecture/
+│       └── SKILL.md             # MVC/OOP backend & modular frontend rules (REST API vs Monolith)
+└── docs/
+    ├── README.md                # Docs overview
+    ├── PROGRESS.md              # Agent ticket tracker synced with GitHub Issues
+    └── plans/                   # Approved implementation plans (<slug>.md)
 ```
 
 ---
 
-## Parallel Execution Waves in `/pm` (Build-First + `Review-BATCH`)
+## Author
 
-1. **CONFIRMATION:** PM prints the header, wave plan, and skill recommendations -> waits for your `"ok"` / `"oke"`.
-2. **PHASE 1 [Contract & Schema]:** PM writes `.agents/docs/API_SPEC.md` (with `TC-*`), alongside `database` designing `.agents/docs/SCHEMA.md` when complex tables/queries exist.
-3. **PHASE 2 [Code Wave — Parallel]:** `be` and `fe` sub-agents run in parallel within their own folders (lightweight syntax/build checks only).
-4. **FINAL STEP `Review-BATCH` [Review & Audit — Parallel]:** `review` (BE/FE code quality & layers), `security` (BE/FE security audit), and `database` (DB & BE/FE query review) run together.
-5. **FIXES & RE-VERIFY (Optional):** Runs only if `Review-BATCH` finds quality, security, or slow-query issues (`[Target: be/fe]`).
-6. **E2E AUTOMATION (`/qa`):** Whenever ready, type `/qa <feature/target>` to generate Playwright scripts (happy + negative paths) in `playwright/` (gitignored) for local execution.
-
----
-
-## License & Attribution (Free — Strictly Non-Commercial)
-
-Copyright (c) 2026 **Calvin Candra**.
-
-**Orchestrator Kit** is licensed under **[CC BY-NC 4.0 (Creative Commons Attribution-NonCommercial 4.0 International)](./LICENSE)**:
-
-- **Free to use & adapt** for learning, personal projects, or building software.
-- **Attribution required** to the original author (**Calvin Candra**).
-- **Strictly non-commercial** (you may not sell, repackage as a paid product/template, or monetize this kit directly).
-
-### Third-Party Skill Attributions (`.agents/skills/`)
-
-This kit bundles 4 open-source community skills whose copyrights and licenses belong to their original authors (full details in [LICENSE](./LICENSE)):
-
-- [`ponytail`](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert (MIT)
-- [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) by Anthropic (`anthropics/skills`)
-- [`humanizer`](https://github.com/blader/humanizer) by blader (MIT)
-- [`security-audit`](https://github.com/zrack/security-audit-skill) by zrack (MIT)
+Copyright (c) 2026 **Calvin Candra** ([@CalvinCandra](https://github.com/CalvinCandra)).

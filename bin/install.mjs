@@ -28,7 +28,7 @@ function printHelp() {
   console.log(`
 Agent Kit Installer
 Usage:
-  npx github:CalvinCandra/agent-kit [options]
+  npx github:CalvinCandra/agents-kit [options]
 
 Options:
   --claude               Install only .claude/ (Claude Code)
@@ -112,7 +112,7 @@ function installTarget(key, targetDir) {
   }
 
   if (path.resolve(srcRoot) === path.resolve(destRoot)) {
-    console.log(`ℹ️  Kamu sedang berada di dalam repository agent-kit (${cfg.folder}/). Jalankan di folder project tujuan.`);
+    console.log(`ℹ️  Kamu sedang berada di dalam repository agents-kit (${cfg.folder}/). Jalankan di folder project tujuan.`);
     return false;
   }
 
