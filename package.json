@@ -1,15 +1,15 @@
 {
   "name": "agents-kit",
   "version": "2.0.0",
-  "description": "Single-agent workflow kit (.agents/ for Gemini/Antigravity, .claude/ for Claude Code) with per-folder install, PRD, STRUCTURE.md generator, ticketed GitHub workflow, and PROGRESS.md.",
+  "description": "Modular 1-agent workflow kits (code/ and video/) for Gemini/Antigravity (.agents/) and Claude Code (.claude/).",
   "type": "module",
   "bin": {
     "agents-kit": "./bin/install.mjs"
   },
   "files": [
     "bin/",
-    ".agents/",
-    ".claude/"
+    "code/",
+    "video/"
   ],
   "repository": {
     "type": "git",

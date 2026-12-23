@@ -1,6 +1,9 @@
-# Agent Kit
+# Agents Kit
 
-A lightweight **1-agent workflow kit** for **Google Antigravity** (`.agents/`) and **Claude Code** (`.claude/`). Includes per-folder installation, PRD interviewing, automated project structure mapping (`gen-structure.mjs`), `folder-architecture` enforcement, and a ticketed GitHub workflow tracked in `PROGRESS.md`.
+Modular **1-agent workflow kits** for **Google Antigravity** (`.agents/`) and **Claude Code** (`.claude/`). Choose the workflow your project needs:
+
+- **`code/` — Software Development Kit:** PRD interviewing, automated `STRUCTURE.md` + `PROJECT_MAP.md`, `folder-architecture` (MVC/OOP & modular FE), approved plans (`TC-*`), GitHub Issues + `PROGRESS.md`, and per-ticket PR loop.
+- **`video/` — Video & Animation Kit:** Creative brief + reference gathering, `gen-asset-map.mjs` media & local-skill inventory, storyboards (`16:9` Educational, `9:16` Motivational Clipper, Beat-Synced Song/Lyric), **Remotion / 3D (R3F) / Manim / FFmpeg**, external AI asset prompt packs (`ASSET_PROMPTS.md`), and preview verification before final render (100% local workspace).
 
 ## Installation (`npx`)
 
@@ -10,95 +13,79 @@ Open a terminal inside your target project folder (empty or existing) and run:
 npx github:CalvinCandra/agents-kit
 ```
 
-When run interactively without flags, the installer lets you choose which target folder to install:
+Interactive mode prompts you in 2 steps:
 
-1. **Claude Code** (`.claude/`)
-2. **Gemini / Antigravity** (`.agents/`)
-3. **Both** (`.claude/` & `.agents/`)
+1. **Kit:** `1) Code` or `2) Video` *(pick 1 per project so rules stay focused and never overwrite each other)*
+2. **Platform:** `1) Claude Code (.claude/)`, `2) Gemini / Antigravity (.agents/)`, or `3) Both`
 
 ### CLI Options
 
 ```bash
-npx github:CalvinCandra/agents-kit --claude   # Install only .claude/
-npx github:CalvinCandra/agents-kit --gemini   # Install only .agents/
-npx github:CalvinCandra/agents-kit --all      # Install both .claude/ and .agents/
-npx github:CalvinCandra/agents-kit --help     # Show help
+# Code Kit
+npx github:CalvinCandra/agents-kit --code --gemini
+npx github:CalvinCandra/agents-kit --code --claude
+npx github:CalvinCandra/agents-kit --code --all
+
+# Video Kit
+npx github:CalvinCandra/agents-kit --video --gemini
+npx github:CalvinCandra/agents-kit --video --claude
+npx github:CalvinCandra/agents-kit --video --all
+
+npx github:CalvinCandra/agents-kit --help
 ```
 
 ### Safe Updates
 
 - System folders (`rules/`, `skills/`, `scripts/`, and `.claude/CLAUDE.md`) are updated on re-run.
-- Working documents inside `docs/` (`PRD.md`, `STRUCTURE.md`, `PROJECT_MAP.md`, `PROGRESS.md`, `plans/`) are **never overwritten** if they already exist.
+- Working documents inside `docs/` (`PRD.md`, `BRIEF.md`, `STRUCTURE.md`, `PROJECT_MAP.md`, `ASSET_MAP.md`, `ASSET_PROMPTS.md`, `PROGRESS.md`, `plans/`) are **never overwritten** if they already exist.
 
 ---
 
 ## How to Use
 
-No custom workflow slash commands are needed. Talk naturally or combine with your tool's built-in commands:
+No custom workflow slash commands are needed. Talk naturally or combine with built-in commands:
 
 - **Google Antigravity (`.agents/`):** `/plan`, `/grill-me`, `/compact`, `/browser`
 - **Claude Code (`.claude/`):** `/plan`, `/clear`, `/compact`, `/code-review`, `/security-review`, `/simplify`, `/debug`
 
-> **Response Style & Safety:**
->
-> - Default replies use **Simple English (CEFR A2/B1)** to stay concise. Reply `translate`, `artiin`, `indoin`, or `id` anytime to translate the last reply into Indonesian.
-> - **Strict Git/GitHub Guard:** The agent never runs `git commit`, `git push`, `gh pr create`, `gh pr merge`, or `gh issue close` without your explicit approval.
+> **Response Style:** Default replies use **Simple English (CEFR A2/B1)**. Reply `translate`, `artiin`, `indoin`, or `id` anytime to translate the last reply into Indonesian.
 
 ---
 
-## Core Workflow `[1]`–`[10]`
+## Workflows at a Glance
 
-1. **`[1]` PRD (`docs/PRD.md`)**
-   Classifies project state as `EMPTY` (adds `F00` skeleton setup), `BOILERPLATE`, or `EXISTING`, then interviews you until requirements, roles, edge cases, and `TC-Fxx-*` criteria are clear.
-2. **`[2]` Map (`docs/STRUCTURE.md` & `docs/PROJECT_MAP.md`)**
-   Runs `node <kit>/scripts/gen-structure.mjs` (`<kit>` = `.agents` or `.claude`) to generate a clean directory tree and stack summary, then creates or updates a compact `PROJECT_MAP.md`.
-3. **`[3]` Plan (`docs/plans/<slug>.md`) — *Waits for Approval***
-   Drafts touched files (per `folder-architecture`), contract/data changes, and concrete `TC-*` pass criteria.
-4. **`[4]` Tickets (`gh issue create` & `docs/PROGRESS.md`) — *Waits for Approval***
-   Splits the approved plan into single-session GitHub Issues (or local `T-01` IDs if GitHub isn't set up yet), logs them as `PENDING` in `PROGRESS.md`, and stops.
-5. **`[5]`–`[9]` Per-Ticket Loop (1 Ticket `#N` per Session)**
-   - **`[5]` Prepare:** Reads context and runs `gh issue develop N --base dev --checkout`, setting `PROGRESS.md` to `IN_PROGRESS`.
-   - **`[6]` Code:** Follows `skills/folder-architecture/SKILL.md` and any extra installed skills/plugins (re-runs `gen-structure.mjs` after `F00`).
-   - **`[7]` Unit Test:** Verifies `TC-*`. If a plan assumption is wrong, stops coding and returns to `[3]` to rescope.
-   - **`[8]` Review Diff:** Checks `git diff` for logic bugs, duplication, file size, `folder-architecture`, and security.
-   - **`[8b]` Light UI Smoke Check (Optional):** Opens 1–2 touched UI routes when a browser tool and local server are available (never full QA).
-   - **`[9]` Commit, Push & PR:** Asks approval before committing, pushing, and opening a PR (`Closes #N`), then marks `IN_REVIEW`.
-6. **`[10]` Merge & QA Later**
-   Asks approval before merging to the target branch (default `dev`), closes the issue if still open, and marks `DONE`. Full Playwright E2E tests (`playwright/`, gitignored) can be generated later on `dev`/staging when requested.
+### `code/` Workflow `[1]`–`[10]`
+1. **`[1]` PRD (`docs/PRD.md`)** — Detects `EMPTY` (adds `F00`), `BOILERPLATE`, or `EXISTING` and interviews until requirements & `TC-Fxx-*` criteria are clear.
+2. **`[2]` Map (`STRUCTURE.md` & `PROJECT_MAP.md`)** — Runs `node <kit>/scripts/gen-structure.mjs` and updates the compact module map.
+3. **`[3]` Plan (`docs/plans/<slug>.md`)** — Lists touched files (`folder-architecture`) and `TC-*` *(waits for approval)*.
+4. **`[4]` Tickets (`gh issue create` & `PROGRESS.md`)** — Splits approved plan into single-session tickets *(waits for approval, stops after creation)*.
+5. **`[5]`–`[9]` Per-Ticket Loop** — Branch (`gh issue develop`), code, unit test, diff review, optional `[8b]` UI smoke check, and commit/push/PR *(asks user first)*.
+6. **`[10]` Merge & QA Later** — Merge & close issue *(asks user first)*; Playwright E2E tests (`playwright/`) generated later on request.
+
+### `video/` Workflow `[1]`–`[7]` *(100% Local Workspace)*
+1. **`[1]` Brief & References (`docs/BRIEF.md`)** — Interviews format (educational, song/lyric, motivational clipper, 3D), visual references, aspect ratio (`16:9` / `9:16`), FPS, engine (`S-00` Remotion default + optional R3F 3D / Manim / FFmpeg), and checks/suggests project-local skills or plugins (never global).
+2. **`[2]` Scan (`STRUCTURE.md` & `ASSET_MAP.md`)** — Runs `node <kit>/scripts/gen-asset-map.mjs` to detect engines, installed local skills, and inventory `assets/` (audio, video, images, 3D, fonts).
+3. **`[3]` Storyboard & Plan (`docs/plans/<slug>.md`)** — Uses `/plan` for scene-by-scene timestamps, beat/VO cues, safe-zones, code vs external assets, and `TC-*` checks *(waits for approval)*.
+4. **`[4]` Scene Tasks & Prompts (`PROGRESS.md` & `ASSET_PROMPTS.md`)** — Tracks scenes (`S-00`, `S-01..`) and outputs copy-paste prompts mapped to exact `assets/` filenames for any external AI media.
+5. **`[5]` Build Scene** — Implements scenes following `video-architecture` and `storyboard-beats`.
+6. **`[6]` Preview & Self-Check** — Typechecks and renders keyframe stills / low-res preview (`--scale=0.5`) to verify timing, safe-zones, and audio sync *(waits for user preview approval)*.
+7. **`[7]` Final Render** — Exports final `1080p`/`4K` MP4 (+ optional `.srt` / thumbnail) after user confirmation.
 
 ---
 
-## Installed Structure
-
-Both `.agents/` and `.claude/` mirror the same 1-agent workflow:
+## Repository Structure
 
 ```text
-.agents/                         # Google Antigravity
-├── rules/
-│   └── agent.md                 # 1-agent workflow rules [1]-[10] & safety guards
-├── scripts/
-│   └── gen-structure.mjs        # Generates .agents/docs/STRUCTURE.md
-├── skills/
-│   └── folder-architecture/
-│       └── SKILL.md             # MVC/OOP backend & modular frontend rules (REST API vs Monolith)
-└── docs/
-    ├── README.md                # Docs overview
-    ├── PROGRESS.md              # Agent ticket tracker synced with GitHub Issues
-    └── plans/                   # Approved implementation plans (<slug>.md)
-
-.claude/                         # Claude Code
-├── CLAUDE.md                    # Entry summary referencing rules/workflow.md
-├── rules/
-│   └── workflow.md              # 1-agent workflow rules [1]-[10] & safety guards
-├── scripts/
-│   └── gen-structure.mjs        # Generates .claude/docs/STRUCTURE.md
-├── skills/
-│   └── folder-architecture/
-│       └── SKILL.md             # MVC/OOP backend & modular frontend rules (REST API vs Monolith)
-└── docs/
-    ├── README.md                # Docs overview
-    ├── PROGRESS.md              # Agent ticket tracker synced with GitHub Issues
-    └── plans/                   # Approved implementation plans (<slug>.md)
+agents-kit/
+├── bin/
+│   └── install.mjs                  # Interactive & flag-based installer (Kit x Platform)
+├── code/
+│   ├── .agents/                     # Google Antigravity Code Kit (agent.md, gen-structure.mjs, folder-architecture)
+│   └── .claude/                     # Claude Code Kit (CLAUDE.md, workflow.md, gen-structure.mjs, folder-architecture)
+├── video/
+│   ├── .agents/                     # Google Antigravity Video Kit (agent.md, gen-asset-map.mjs, 3 video skills)
+│   └── .claude/                     # Claude Code Video Kit (CLAUDE.md, workflow.md, gen-asset-map.mjs, 3 video skills)
+└── package.json
 ```
 
 ---
