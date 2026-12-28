@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: Video Agent Kit 1-agent local video workflow rules
+---
+
 # Video Agent Kit Rules (Google Antigravity — 1-Agent Local Workflow)
 
 ## 1. Response Style

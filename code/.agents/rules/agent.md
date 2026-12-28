@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: Agent Kit 1-agent software development workflow rules
+---
+
 # Agent Kit Rules (Google Antigravity — 1-Agent Workflow)
 
 ## 1. Response Style
